@@ -9,12 +9,5 @@ configMapGenerator:
   - name: slskd-helm-values
     files:
       - values.yaml=./helm-values.yaml
-  - name: slskd-port-forward-script
-    files:
-      - set-port.sh=./set-port.sh
-    options:
-      annotations:
-        # The script contains shell variables that Flux must not substitute.
-        kustomize.toolkit.fluxcd.io/substitute: disabled
 generatorOptions:
   disableNameSuffixHash: true

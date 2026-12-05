@@ -6,6 +6,8 @@ metadata:
 stringData:
   OPENVPN_USER: ENC[AES256_GCM,data:OpRc8rR5UW8=,iv:HBp1ZXcmsSrLa+1gTOvraSPwK/yYiB/qCMG6k3DRA4M=,tag:HQvfHscW4ZIw9UrEUvg32g==,type:str]
   OPENVPN_PASSWORD: ENC[AES256_GCM,data:Du+QkWxYdzpd9A==,iv:HVhlq5igifO/dK66xSbVBvbsk8Z6I5ziVzILJbCgbb0=,tag:dHzsXs5/8M9VDQpEEos7ag==,type:str]
+  GLUETUN_CONTROL_API_KEY: ENC[AES256_GCM,data:+7cfnaHjBlycZjYlxSO5a6hzRRhBIA==,iv:nDhA4ue0U+Ab5KGJ6pFsH15iGGNnIpgWdzCPLuWJpO0=,tag:OExpA4RR9eydceenjQtouA==,type:str]
+  GLUETUN_CONTROL_ROLE: ENC[AES256_GCM,data:JRz4BQ7lbmm4VX+y9uRcCpjghrtA4x/JDw/kY2qHVsAzYtfZBkBqXldchDhESO366v7Y,iv:BngAMzS+1m/BBTw34yFFAi+zps50wCJZPbHSiGGwWiM=,tag:yKYDy4iFjgEd57186BBGog==,type:str]
 sops:
   age:
     - enc: |
@@ -18,6 +20,6 @@ sops:
         -----END AGE ENCRYPTED FILE-----
       recipient: age1qjhqpf8v4u3exgumunm5ujnrf6cehqls7vceuk9w8ylgl3cpusyspvr6vm
   encrypted_regex: ^(data|stringData)$
-  lastmodified: "2026-10-31T18:17:40Z"
-  mac: ENC[AES256_GCM,data:G8EptUL5s9zZFLy91mdoy5jAPXn3s73bV0URe2Bpi3ga3QRInWWGZJ5dcdblz7urvoTGoDXvRTVzH4BUhVvbGbutpnzTdJXWj/WV8Rty/GF43QmDqpgPAUbeWNMCwnB9wt0mPvqY+PB6L1C3FMw77JPy9+4EOs/FAgQAeU+f0+4=,iv:tg6jXLy29GLYMYEszfBCm03QbDFcqa+C3D5IGbTM4rs=,tag:6XlzZltvnj3DvVUCJXnZvA==,type:str]
+  lastmodified: "2026-12-05T13:39:42Z"
+  mac: ENC[AES256_GCM,data:wvm6YHF3nfOIxr12Zm6pQ/zoONMzrFnnJFVYjeqN15ZkadvUBy/IWwMVGnT5/yzS8MIZ+4H5tSAIZTDtZ06ueJy/DpAtM3J/HkWvYvPc9RM1iZO9Dv6Lec+fGXxwmreLBMiVGK0ksIL/29MZvVfivPJNVzIgvxStmILDMwkIrqA=,iv:LrcNKn6jPxqlYe1+yYGmhj47wp/27bFNXbAuAJh9uM8=,tag:U5DOkj8W6Hiutz3JNtxtzw==,type:str]
   version: 3.13.3

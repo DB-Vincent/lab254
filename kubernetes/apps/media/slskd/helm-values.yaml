@@ -36,6 +36,26 @@ controllers:
           - -enduser
           - -providers
           - private internet access
+      set-retention:
+        # retention.search has no environment variable or CLI flag in slskd;
+        # it can only be set in slskd.yml, and the default is null (keep
+        # forever), which let search.db grow to 352 MB. Keep 7 days.
+        image:
+          repository: mikefarah/yq
+          tag: 4.54.3
+          pullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 100
+        command:
+          - /bin/sh
+          - -ec
+          - |
+            if [ -s /app/slskd.yml ]; then
+              yq -i '.retention.search = 10080' /app/slskd.yml
+            else
+              printf 'retention:\n  search: 10080\n' > /app/slskd.yml
+            fi
     containers:
       main:
         image:
@@ -58,12 +78,18 @@ controllers:
           # Consumed by the Lidarr plugin, not by soularr (removed).
           SLSKD_DOWNLOADS_DIR: /downloads/slskd
           SLSKD_INCOMPLETE_DIR: /downloads/slskd/.incomplete
-          # Fallback listener port. When PIA port forwarding is up, gluetun
-          # overrides this at runtime with the forwarded port (set-port.sh).
+          # Fallback listener port; slskd's VPN integration replaces it with
+          # the port PIA forwards as soon as gluetun reports one.
           SLSKD_SLSK_LISTEN_PORT: "50300"
-          # Without an explicit retention the search history (and the large
-          # response blobs it stores) grows forever; the default is null.
-          SLSKD_RETENTION_SEARCH: "10080"   # 7 days
+          # Native gluetun integration: stay disconnected until the tunnel is
+          # up and a forwarded port is available, then advertise that port.
+          SLSKD_VPN: "true"
+          SLSKD_VPN_PORT_FORWARDING: "true"
+          SLSKD_VPN_GLUETUN_URL: "http://127.0.0.1:8000"
+          SLSKD_VPN_GLUETUN_API_KEY:
+            secretKeyRef:
+              name: pia-credentials
+              key: GLUETUN_CONTROL_API_KEY
         envFrom:
           - secretRef:
               name: slskd-credentials
@@ -80,18 +106,18 @@ controllers:
           # PORT_FORWARD_ONLY makes gluetun pick a server that supports it.
           VPN_PORT_FORWARDING: "on"
           PORT_FORWARD_ONLY: "true"
-          # gluetun opens the forwarded port in its firewall itself; invoke
-          # set-port.sh so slskd starts listening on that exact port.
-          VPN_PORT_FORWARDING_UP_COMMAND: "/bin/sh /scripts/set-port.sh"
+          # slskd polls the control server for the tunnel state and forwarded
+          # port. Bind it to loopback and require the API key: only slskd in
+          # this pod's network namespace needs it.
+          HTTP_CONTROL_SERVER_ADDRESS: "127.0.0.1:8000"
+          HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE:
+            secretKeyRef:
+              name: pia-credentials
+              key: GLUETUN_CONTROL_ROLE
           FIREWALL_INPUT_PORTS: "5030,5031,50300"          # ports your Service/ingress hits
           FIREWALL_OUTBOUND_SUBNETS: "10.244.0.0/16,10.96.0.0/12,192.168.1.0/24"  # pod, service, LAN
           DNS_KEEP_NAMESERVER: "on"             # keep cluster DNS working
           DOT: "off"
-          # Used by set-port.sh to update slskd's listener over the API.
-          SLSKD_API_KEY:
-            secretKeyRef:
-              name: slskd-credentials
-              key: SLSKD_API_KEY
         envFrom:
           - secretRef:
               name: pia-credentials
@@ -131,6 +157,8 @@ persistence:
       main:
         main:
           - path: /app
+        set-retention:
+          - path: /app
   downloads:
     enabled: true
     type: nfs
@@ -160,11 +188,3 @@ persistence:
           - path: /gluetun
         update-vpn-servers:
           - path: /gluetun
-  port-forward-script:
-    type: configMap
-    name: slskd-port-forward-script
-    defaultMode: 0755
-    advancedMounts:
-      main:
-        gluetun:
-          - path: /scripts
