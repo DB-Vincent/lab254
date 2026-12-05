@@ -4,9 +4,13 @@ namespace: media
 resources:
   - ./secret.sops.yaml
   - ./helmrelease.yaml
+  - ./reconnect-cronjob.yaml
 configMapGenerator:
   - name: slskd-helm-values
     files:
       - values.yaml=./helm-values.yaml
+  - name: slskd-port-forward-script
+    files:
+      - set-port.sh=./set-port.sh
 generatorOptions:
   disableNameSuffixHash: true

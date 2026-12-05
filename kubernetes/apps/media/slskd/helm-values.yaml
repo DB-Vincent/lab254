@@ -58,6 +58,12 @@ controllers:
           # Consumed by the Lidarr plugin, not by soularr (removed).
           SLSKD_DOWNLOADS_DIR: /downloads/slskd
           SLSKD_INCOMPLETE_DIR: /downloads/slskd/.incomplete
+          # Fallback listener port. When PIA port forwarding is up, gluetun
+          # overrides this at runtime with the forwarded port (set-port.sh).
+          SLSKD_SLSK_LISTEN_PORT: "50300"
+          # Without an explicit retention the search history (and the large
+          # response blobs it stores) grows forever; the default is null.
+          SLSKD_RETENTION_SEARCH: "10080"   # 7 days
         envFrom:
           - secretRef:
               name: slskd-credentials
@@ -69,10 +75,23 @@ controllers:
           VPN_SERVICE_PROVIDER: private internet access
           VPN_TYPE: openvpn
           SERVER_REGIONS: Netherlands
+          # PIA assigns an inbound port we can use for the Soulseek listener,
+          # so peers can reach us directly instead of relying on the relay.
+          # PORT_FORWARD_ONLY makes gluetun pick a server that supports it.
+          VPN_PORT_FORWARDING: "on"
+          PORT_FORWARD_ONLY: "true"
+          # gluetun opens the forwarded port in its firewall itself; invoke
+          # set-port.sh so slskd starts listening on that exact port.
+          VPN_PORT_FORWARDING_UP_COMMAND: "/bin/sh /scripts/set-port.sh"
           FIREWALL_INPUT_PORTS: "5030,5031,50300"          # ports your Service/ingress hits
           FIREWALL_OUTBOUND_SUBNETS: "10.244.0.0/16,10.96.0.0/12,192.168.1.0/24"  # pod, service, LAN
           DNS_KEEP_NAMESERVER: "on"             # keep cluster DNS working
           DOT: "off"
+          # Used by set-port.sh to update slskd's listener over the API.
+          SLSKD_API_KEY:
+            secretKeyRef:
+              name: slskd-credentials
+              key: SLSKD_API_KEY
         envFrom:
           - secretRef:
               name: pia-credentials
@@ -141,3 +160,11 @@ persistence:
           - path: /gluetun
         update-vpn-servers:
           - path: /gluetun
+  port-forward-script:
+    type: configMap
+    name: slskd-port-forward-script
+    defaultMode: 0755
+    advancedMounts:
+      main:
+        gluetun:
+          - path: /scripts

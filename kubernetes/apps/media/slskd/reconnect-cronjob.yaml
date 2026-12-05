@@ -1,0 +1,99 @@
+---
+# slskd 0.26.2 can stay "Connected, LoggedIn" while its Soulseek session has
+# gone stale after a distributed-network reset: searches then complete with
+# 0 responses until the application reconnects. Its connection watchdog only
+# fires when the connection actually drops, so it never notices this state.
+#
+# Work around it by forcing a clean reconnect on a schedule. This is the same
+# DELETE + PUT sequence that fixes the problem manually, without a pod restart.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: slskd-reconnect
+  namespace: media
+spec:
+  schedule: "17 */2 * * *"
+  timeZone: Europe/Brussels
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      activeDeadlineSeconds: 180
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: reconnect
+              image: curlimages/curl:8.23.0
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              env:
+                - name: SLSKD_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: slskd-credentials
+                      key: SLSKD_API_KEY
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  api="http://slskd.media.svc.cluster.local:5030/api/v0/server"
+                  auth="X-API-Key: ${SLSKD_API_KEY}"
+
+                  echo "current state: $(curl -fsS -H "$auth" "$api")"
+
+                  # Drop the current session. The request body is the message
+                  # slskd passes to the intentional disconnect.
+                  curl -fsS -X DELETE -H "$auth" -H "Content-Type: application/json" \
+                    --data '"scheduled reconnect"' "$api"
+
+                  # Wait for slskd to report the session as disconnected.
+                  i=0
+                  while [ "$i" -lt 30 ]; do
+                    state=$(curl -fsS -H "$auth" "$api")
+                    case "$state" in
+                      *'"isConnected":false'*) break ;;
+                    esac
+                    i=$((i + 1))
+                    sleep 1
+                  done
+
+                  # Bring it back up.
+                  curl -fsS -X PUT -H "$auth" "$api"
+
+                  # Verify we are logged in again before considering the job done.
+                  i=0
+                  while [ "$i" -lt 90 ]; do
+                    state=$(curl -fsS -H "$auth" "$api")
+                    case "$state" in
+                      *'"isLoggedIn":true'*)
+                        echo "reconnected: $state"
+                        exit 0
+                        ;;
+                    esac
+                    i=$((i + 1))
+                    sleep 1
+                  done
+
+                  echo "reconnect did not reach a logged-in state: $state" >&2
+                  exit 1
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
