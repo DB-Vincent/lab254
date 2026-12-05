@@ -11,6 +11,10 @@ kind: CronJob
 metadata:
   name: slskd-reconnect
   namespace: media
+  annotations:
+    # The job script uses shell variables ($api, ${SLSKD_API_KEY}, ...), which
+    # Flux's post-build substitution would otherwise try to expand.
+    kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   schedule: "17 */2 * * *"
   timeZone: Europe/Brussels
