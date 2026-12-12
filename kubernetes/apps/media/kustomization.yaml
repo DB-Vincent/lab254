@@ -16,5 +16,6 @@ resources:
   - ./navidrome
   - ./audiomuse
   - ./slskd
+  - ./sleeve
   - ./aurral
   - ./forage
