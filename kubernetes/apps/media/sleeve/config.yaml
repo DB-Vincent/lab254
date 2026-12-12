@@ -1,4 +1,4 @@
-library_root: /music/Unsorted
+library_root: /music/Music
 port: 8080
 database_path: /data/sleeve.db
 slskd_host: http://slskd.media.svc.cluster.local:5030
