@@ -14,13 +14,15 @@ controllers:
               name: sleeve-secret
         probes:
           liveness:
-            httpGet:
-              path: /health
-              port: 8080
+            enabled: true
+            type: HTTP
+            path: /health
+            port: 8080
           readiness:
-            httpGet:
-              path: /health
-              port: 8080
+            enabled: true
+            type: HTTP
+            path: /health
+            port: 8080
 
 defaultPodOptions:
   securityContext:
