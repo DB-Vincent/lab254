@@ -26,10 +26,7 @@ controllers:
 
 defaultPodOptions:
   securityContext:
-    # /Plex/Music is owned by uid 1001; running as 1000 leaves sleeve unable
-    # to write tags or reorganize existing releases. Normalize the share to
-    # 1000:100 and switch this back once the ownership is fixed.
-    runAsUser: 1001
+    runAsUser: 1000
     runAsGroup: 100
     fsGroup: 100
 
