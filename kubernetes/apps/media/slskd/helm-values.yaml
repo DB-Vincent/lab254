@@ -86,6 +86,11 @@ controllers:
           SLSKD_VPN: "true"
           SLSKD_VPN_PORT_FORWARDING: "true"
           SLSKD_VPN_GLUETUN_URL: "http://127.0.0.1:8000"
+          # The default gluetun timeout is 1s; a single slow poll made slskd
+          # declare the VPN down and drop the Soulseek session, so enqueues
+          # failed while it was logging back in. Give the poll room to ride
+          # out latency spikes; gluetun answers in microseconds normally.
+          SLSKD_VPN_GLUETUN_TIMEOUT: "10000"
           SLSKD_VPN_GLUETUN_API_KEY:
             secretKeyRef:
               name: pia-credentials
