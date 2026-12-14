@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - ./glance
   - ./headlamp
+  - ./ntfy
   - ./immich
   - ./pocketid
   - ./vaultwarden

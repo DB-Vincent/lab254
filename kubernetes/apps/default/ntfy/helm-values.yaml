@@ -1,0 +1,67 @@
+controllers:
+  main:
+    replicas: 1
+    containers:
+      main:
+        image:
+          repository: binwiederhier/ntfy
+          tag: v2.38.4
+          pullPolicy: IfNotPresent
+        args:
+          - serve
+        env:
+          TZ: Europe/Brussels
+        probes:
+          liveness:
+            enabled: true
+            type: HTTP
+            path: /v1/health
+            port: http
+          readiness:
+            enabled: true
+            type: HTTP
+            path: /v1/health
+            port: http
+
+service:
+  main:
+    controller: main
+    type: ClusterIP
+    ports:
+      http:
+        port: 80
+
+ingress:
+  main:
+    className: cilium
+    annotations:
+      ingress.cilium.io/loadbalancer-mode: shared
+      cert-manager.io/cluster-issuer: internal-ca
+    hosts:
+      - host: ntfy.lab254.lab.lan
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: main
+              port: http
+    tls:
+      - hosts:
+          - ntfy.lab254.lab.lan
+        secretName: ntfy-lab254-lan-tls
+
+persistence:
+  cache:
+    enabled: true
+    storageClass: longhorn
+    size: 5Gi
+    accessMode: ReadWriteOnce
+    advancedMounts:
+      main:
+        main:
+          - path: /var/cache/ntfy
+  config:
+    type: configMap
+    name: ntfy-config
+    globalMounts:
+      - path: /etc/ntfy

@@ -1,0 +1,13 @@
+# ntfy server configuration, mounted at /etc/ntfy/server.yml.
+# Full reference: https://github.com/binwiederhier/ntfy/blob/main/server/server.yml
+# and https://docs.ntfy.sh/config/
+base-url: https://ntfy.lab254.lab.lan
+listen-http: ":80"
+
+# Message cache and attachments live on the Longhorn PVC mounted here.
+cache-file: /var/cache/ntfy/cache.db
+cache-duration: 12h
+attachment-cache-dir: /var/cache/ntfy/attachments
+
+# Requests arrive through the Cilium ingress, so trust X-Forwarded-For.
+behind-proxy: true
