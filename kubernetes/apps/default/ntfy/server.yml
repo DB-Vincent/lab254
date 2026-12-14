@@ -27,3 +27,4 @@ auth-default-access: deny-all
 auth-users:
   - "vdeborger:$2a$10$dh..uCU.nzFT3qV.VYUWneNQ4r17THEaoQ74uxBC69h44eg64AQAi:admin"
 require-login: true
+enable-login: true
