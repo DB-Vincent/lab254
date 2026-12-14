@@ -49,6 +49,25 @@ ingress:
       - hosts:
           - ntfy.lab254.lab.lan
         secretName: ntfy-lab254-lan-tls
+  external:
+    className: cilium
+    annotations:
+      ingress.cilium.io/loadbalancer-mode: shared
+      ingress.cilium.io/force-https: disabled
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+      acme.cert-manager.io/http01-edit-in-place: "true"
+    hosts:
+      - host: ntfy.vincentdeborger.be
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: main
+              port: http
+    tls:
+      - hosts:
+          - ntfy.vincentdeborger.be
+        secretName: ntfy-vincentdeborger-be-tls
 
 persistence:
   cache:

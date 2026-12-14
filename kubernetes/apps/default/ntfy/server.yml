@@ -1,13 +1,29 @@
 # ntfy server configuration, mounted at /etc/ntfy/server.yml.
 # Full reference: https://github.com/binwiederhier/ntfy/blob/main/server/server.yml
 # and https://docs.ntfy.sh/config/
-base-url: https://ntfy.lab254.lab.lan
+#
+# Canonical (public) URL. LAN clients keep using
+# https://ntfy.lab254.lab.lan, but links, attachments and iOS push need one
+# base URL, so this points at the externally reachable hostname.
+base-url: https://ntfy.vincentdeborger.be
 listen-http: ":80"
 
-# Message cache and attachments live on the Longhorn PVC mounted here.
+# Message cache, attachments and the user database live on the Longhorn PVC.
 cache-file: /var/cache/ntfy/cache.db
 cache-duration: 12h
 attachment-cache-dir: /var/cache/ntfy/attachments
 
 # Requests arrive through the Cilium ingress, so trust X-Forwarded-For.
 behind-proxy: true
+
+# Authentication: everything is denied unless a user is logged in.
+# Admin users are declared here and provisioned on startup, so the user
+# database can always be rebuilt from git (see auth-users in the ntfy docs).
+# The hash is bcrypt; generate a new one with `ntfy user hash`.
+# NOTE: the provisioned hash wins over a password changed in the web UI at
+# every restart -- to change the password, update the hash here.
+auth-file: /var/cache/ntfy/user.db
+auth-default-access: deny-all
+auth-users:
+  - "vdeborger:$2a$10$dh..uCU.nzFT3qV.VYUWneNQ4r17THEaoQ74uxBC69h44eg64AQAi:admin"
+require-login: true
