@@ -16,6 +16,13 @@ attachment-cache-dir: /var/cache/ntfy/attachments
 # Requests arrive through the Cilium ingress, so trust X-Forwarded-For.
 behind-proxy: true
 
+# iOS has no background service, so instant push relies on ntfy.sh's FCM/APNs
+# connection. The server forwards a small poll_request for each message; the
+# app then fetches the real message from here using its saved credentials.
+# Without this, iOS only picks up messages on its own (unreliable) background
+# refresh schedule.
+upstream-base-url: https://ntfy.sh
+
 # Authentication: everything is denied unless a user is logged in.
 # Admin users are declared here and provisioned on startup, so the user
 # database can always be rebuilt from git (see auth-users in the ntfy docs).
