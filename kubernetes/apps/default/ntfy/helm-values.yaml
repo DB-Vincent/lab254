@@ -16,12 +16,12 @@ controllers:
             enabled: true
             type: HTTP
             path: /v1/health
-            port: http
+            port: 80
           readiness:
             enabled: true
             type: HTTP
             path: /v1/health
-            port: http
+            port: 80
 
 service:
   main:
