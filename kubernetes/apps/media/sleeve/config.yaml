@@ -2,5 +2,8 @@ library_root: /music/Music
 port: 8080
 database_path: /data/sleeve.db
 slskd_host: http://slskd.media.svc.cluster.local:5030
+# Slskd runs inside the cluster, so its hostname resolves to a private
+# address; sleeve only reaches private hosts when this is explicitly set.
+allow_private_hosts: true
 slskd_download_path: /downloads/slskd
 musicbrainz_user_agent: sleeve/1.0 (https://github.com/DB-Vincent/sleeve)
