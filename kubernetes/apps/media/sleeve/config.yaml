@@ -6,4 +6,8 @@ slskd_host: http://slskd.media.svc.cluster.local:5030
 # address; sleeve only reaches private hosts when this is explicitly set.
 allow_private_hosts: true
 slskd_download_path: /downloads/slskd
+# The in-cluster MusicBrainz mirror instead of musicbrainz.org: no rate limit
+# and no internet round trips. The mirror answers 503 until its first dump is
+# imported; sleeve retries then.
+musicbrainz_base_url: http://musicbrainz-mirror.media.svc.cluster.local:5000
 musicbrainz_user_agent: sleeve/1.0 (https://github.com/DB-Vincent/sleeve)
