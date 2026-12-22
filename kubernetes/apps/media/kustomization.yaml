@@ -18,3 +18,4 @@ resources:
   - ./slskd
   - ./sleeve
   - ./forage
+  - ./musicbrainz-mirror

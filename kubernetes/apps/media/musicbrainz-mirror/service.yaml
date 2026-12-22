@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: musicbrainz-mirror
+  namespace: media
+  labels:
+    app.kubernetes.io/name: musicbrainz-mirror
+spec:
+  selector:
+    app.kubernetes.io/name: musicbrainz-mirror
+  ports:
+    - name: http
+      port: 5000
+      targetPort: http

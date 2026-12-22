@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: musicbrainz-mirror
+  namespace: media
+  labels:
+    app.kubernetes.io/name: musicbrainz-mirror
+spec:
+  # One process at a time may use the data directory, and the NFS volume is
+  # ReadWriteMany: never run two replicas or overlap old and new pods.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: musicbrainz-mirror
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: musicbrainz-mirror
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 100
+        fsGroup: 100
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: musicbrainz-mirror
+          image: ghcr.io/nikarh/musicbrainz-mirror:0.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          env:
+            - name: TZ
+              value: Europe/Brussels
+            - name: MUSICBRAINZ_MIRROR_UPDATE_SCHEDULE
+              value: "34 2 * * *"
+            # An update needs room for twice the store plus the archives.
+            - name: MUSICBRAINZ_MIRROR_MIN_FREE_GB
+              value: "40"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          # HTTP probes are useless here: / answers 404 and /ws/2 answers 503
+          # until the first dump is imported, while the server is healthy.
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 4Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: data
+          nfs:
+            server: 172.16.2.23
+            path: /Plex/musicbrainz-mirror
