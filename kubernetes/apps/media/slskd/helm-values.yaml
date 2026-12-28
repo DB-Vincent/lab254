@@ -27,7 +27,7 @@ controllers:
         # runs once the tunnel is up, so it cannot recover from a dead list.
         image:
           repository: qmcgaw/gluetun
-          tag: v3.41.3
+          tag: v3.41.4
           pullPolicy: IfNotPresent
         command:
           - /gluetun-entrypoint
@@ -101,7 +101,7 @@ controllers:
       gluetun:
         image:
           repository: qmcgaw/gluetun
-          tag: v3.41.3
+          tag: v3.41.4
         env:
           VPN_SERVICE_PROVIDER: private internet access
           VPN_TYPE: openvpn
