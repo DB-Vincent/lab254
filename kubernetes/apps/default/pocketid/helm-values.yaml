@@ -1,3 +1,6 @@
+defaultPodOptions:
+  securityContext:
+    fsGroup: 65532
 controllers:
   main:
     containers:
