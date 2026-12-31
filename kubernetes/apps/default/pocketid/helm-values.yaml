@@ -7,7 +7,7 @@ controllers:
       pocketid:
         image:
           repository: ghcr.io/pocket-id/pocket-id
-          tag: v3.5.0
+          tag: v3.6.0
         env:
           APP_URL: https://oidc.lab254.lab.lan
         envFrom:
